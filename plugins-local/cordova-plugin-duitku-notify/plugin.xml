@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="cordova-plugin-duitku-notify"
+        version="1.0.0">
+    <name>DuitKuNotify</name>
+    <description>Native Android Heads-Up Notification with Sound and Background Polling</description>
+
+    <js-module src="www/duitku-notify.js" name="DuitKuNativeNotify">
+        <clobbers target="window.DuitKuNativeNotify" />
+    </js-module>
+
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="DuitKuNotify">
+                <param name="android-package" value="id.mukutist.duitku.notify.DuitKuNotifyPlugin" />
+                <param name="onload" value="true" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <uses-permission android:name="android.permission.VIBRATE" />
+            <uses-permission android:name="android.permission.WAKE_LOCK" />
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <receiver
+                android:name="id.mukutist.duitku.notify.DuitKuNotifyReceiver"
+                android:enabled="true"
+                android:exported="false" />
+            <receiver
+                android:name="id.mukutist.duitku.notify.DuitKuBootReceiver"
+                android:enabled="true"
+                android:exported="true">
+                <intent-filter>
+                    <action android:name="android.intent.action.BOOT_COMPLETED" />
+                    <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                </intent-filter>
+            </receiver>
+        </config-file>
+
+        <resource-file src="src/android/res/drawable/ic_stat_duitku.xml" target="res/drawable/ic_stat_duitku.xml" />
+
+        <source-file src="src/android/DuitKuNotifyHelper.java" target-dir="src/id/mukutist/duitku/notify" />
+        <source-file src="src/android/DuitKuNotifyReceiver.java" target-dir="src/id/mukutist/duitku/notify" />
+        <source-file src="src/android/DuitKuBootReceiver.java" target-dir="src/id/mukutist/duitku/notify" />
+        <source-file src="src/android/DuitKuNotifyPlugin.java" target-dir="src/id/mukutist/duitku/notify" />
+    </platform>
+</plugin>

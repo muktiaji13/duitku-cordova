@@ -1,0 +1,11 @@
+{
+  "name": "cordova-plugin-duitku-notify",
+  "version": "1.0.0",
+  "description": "Native Android Heads-Up Notification + Sound + Background Polling for DuitKu",
+  "cordova": {
+    "id": "cordova-plugin-duitku-notify",
+    "platforms": [
+      "android"
+    ]
+  }
+}

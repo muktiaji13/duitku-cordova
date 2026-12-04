@@ -15,7 +15,6 @@
     "cordova-android": "^13.0.0",
     "cordova-plugin-device": "^3.0.0",
     "cordova-plugin-inappbrowser": "^6.0.0",
-    "cordova-plugin-local-notification": "^1.2.3",
     "cordova-plugin-network-information": "^3.1.0",
     "cordova-plugin-statusbar": "^4.0.0"
   },
@@ -27,7 +26,6 @@
       "cordova-plugin-device": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-network-information": {},
-      "cordova-plugin-local-notification": {},
       "cordova-plugin-inappbrowser": {}
     }
   }

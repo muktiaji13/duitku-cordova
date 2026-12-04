@@ -1,6 +1,9 @@
 package id.mukutist.duitku.googleauth;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -118,8 +121,15 @@ public class DuitKuGoogleAuthPlugin extends CordovaPlugin {
                     err.put("message", "Pemilihan akun Google dibatalkan.");
                 } else if (code == 10) {
                     String sha1 = getAppSignatureSha1();
+                    try {
+                        Activity act = cordova.getActivity();
+                        ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null && !sha1.isEmpty()) {
+                            cm.setPrimaryClip(ClipData.newPlainText("DuitKu SHA-1", sha1));
+                        }
+                    } catch (Exception ignoredClip) {}
                     err.put("sha1", sha1);
-                    err.put("message", "SHA-1 APK (" + sha1 + ") belum cocok di Google Cloud Console (Android OAuth Client).");
+                    err.put("message", "SHA-1 APK (" + sha1 + ") belum cocok di Google Cloud Console (otomatis disalin ke clipboard).");
                 } else {
                     err.put("message", "Gagal masuk dengan Google (Kode " + code + ").");
                 }

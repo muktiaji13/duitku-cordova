@@ -69,6 +69,7 @@ jobs:
           npx cordova platform remove android || true
           npx cordova platform add android@13.0.0
           npx cordova plugin add ./plugins-local/cordova-plugin-duitku-google-auth
+          npx cordova plugin add ./plugins-local/cordova-plugin-duitku-notify
 
       - name: Prepare Release Keystore & Signing Config
         env:
