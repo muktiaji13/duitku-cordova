@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="id.mukutist.duitku" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>DuitKu</name>
+    <description>DuitKu Personal Finance Tracker - Catat pemasukan, pengeluaran, dan anggaran secara online maupun offline.</description>
+    <author email="support_duitku@mukutist.my.id" href="https://duitku.mukutist.my.id">Mukutist</author>
+
+    <content src="index.html" />
+
+    <access origin="https://api-duitku.mukutist.my.id" />
+    <access origin="https://fonts.googleapis.com" />
+    <access origin="https://fonts.gstatic.com" />
+    <access origin="https://cdn.tailwindcss.com" />
+    <access origin="https://cdn.jsdelivr.net" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="mailto:*" />
+    <allow-navigation href="https://accounts.google.com/*" />
+    <allow-navigation href="https://api-duitku.mukutist.my.id/*" />
+
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="android-minSdkVersion" value="24" />
+    <preference name="android-targetSdkVersion" value="34" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="StatusBarStyle" value="lightcontent" />
+    <preference name="StatusBarBackgroundColor" value="#163d32" />
+    <preference name="StatusBarOverlaysWebView" value="false" />
+    <preference name="AndroidInsecureFileModeEnabled" value="false" />
+</widget>
