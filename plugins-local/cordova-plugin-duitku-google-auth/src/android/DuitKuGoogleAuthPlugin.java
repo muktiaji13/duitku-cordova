@@ -83,6 +83,11 @@ public class DuitKuGoogleAuthPlugin extends CordovaPlugin {
     }
 
     @Override
+    public void onRestoreStateForActivityResult(android.os.Bundle state, CallbackContext callbackContext) {
+        this.pendingCallback = callbackContext;
+    }
+
+    @Override
     public void onActivityResult(int requestCode, int resultCode, Intent intent) {
         if (requestCode != RC_SIGN_IN || this.pendingCallback == null) {
             return;
@@ -102,7 +107,9 @@ public class DuitKuGoogleAuthPlugin extends CordovaPlugin {
             cb.success(res);
         } catch (ApiException e) {
             int code = e.getStatusCode();
-            boolean cancelled = (code == 12501 || code == 16 || resultCode == Activity.RESULT_CANCELED);
+            // IMPORTANT: Do NOT check resultCode == RESULT_CANCELED here because Google SignInHubActivity
+            // also returns RESULT_CANCELED (0) on ApiException code 10 (SHA-1 mismatch)!
+            boolean cancelled = (code == 12501 || code == 16);
             try {
                 JSONObject err = new JSONObject();
                 err.put("code", code);
@@ -112,13 +119,13 @@ public class DuitKuGoogleAuthPlugin extends CordovaPlugin {
                 } else if (code == 10) {
                     String sha1 = getAppSignatureSha1();
                     err.put("sha1", sha1);
-                    err.put("message", "SHA-1 APK (" + sha1 + ") belum didaftarkan pada Android OAuth Client di Google Cloud Console.");
+                    err.put("message", "SHA-1 APK (" + sha1 + ") belum cocok di Google Cloud Console (Android OAuth Client).");
                 } else {
                     err.put("message", "Gagal masuk dengan Google (Kode " + code + ").");
                 }
                 cb.error(err);
             } catch (JSONException ignored) {
-                cb.error("Gagal masuk dengan Google.");
+                cb.error("Gagal masuk dengan Google (Kode " + code + ").");
             }
         } catch (JSONException je) {
             cb.error("Gagal membaca respons akun Google.");

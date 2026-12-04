@@ -70,12 +70,29 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p keystore
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
-            STORE_PASS="$KEYSTORE_PASSWORD"
+          if [ -n "$KEYSTORE_PASSWORD" ] && [ -f "keystore-enc/release.jks.enc" ]; then
+            echo "✅ Mendekripsi keystore permanen dari keystore-enc/release.jks.enc..."
+            KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" node -e '
+              const fs = require("fs");
+              const crypto = require("crypto");
+              const payload = JSON.parse(fs.readFileSync("keystore-enc/release.jks.enc", "utf8"));
+              const key = crypto.scryptSync(process.env.KEYSTORE_PASSWORD.trim(), Buffer.from("duitku-android-keystore-salt-v1", "utf8"), 32);
+              const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(payload.iv, "base64"));
+              decipher.setAuthTag(Buffer.from(payload.tag, "base64"));
+              const out = Buffer.concat([decipher.update(Buffer.from(payload.data, "base64")), decipher.final()]);
+              fs.writeFileSync("keystore/release.jks", out);
+            '
+            STORE_PASS="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
             ALIAS_NAME="${KEY_ALIAS:-duitku}"
-            KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            KEY_PASS="${KEY_PASSWORD:-$STORE_PASS}"
+          elif [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "✅ Menggunakan KEYSTORE_BASE64 dari GitHub Secrets..."
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > keystore/release.jks
+            STORE_PASS="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+            ALIAS_NAME="${KEY_ALIAS:-duitku}"
+            KEY_PASS="${KEY_PASSWORD:-$STORE_PASS}"
           else
+            echo "⚠️ PERINGATAN: Secret KEYSTORE_PASSWORD belum diset di GitHub Secrets! Membuat keystore sementara..."
             STORE_PASS="DuitKuRelease2026"
             ALIAS_NAME="duitku"
             KEY_PASS="DuitKuRelease2026"
