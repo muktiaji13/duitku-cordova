@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="cordova-plugin-duitku-google-auth"
+        version="1.0.0">
+    <name>DuitKuGoogleAuth</name>
+    <description>Native Android Google Account Picker Sign-In for DuitKu</description>
+
+    <js-module src="www/google-auth.js" name="DuitKuNativeGoogle">
+        <clobbers target="window.DuitKuNativeGoogle" />
+    </js-module>
+
+    <platform name="android">
+        <framework src="com.google.android.gms:play-services-auth:21.2.0" />
+
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="DuitKuGoogleAuth">
+                <param name="android-package" value="id.mukutist.duitku.googleauth.DuitKuGoogleAuthPlugin" />
+            </feature>
+        </config-file>
+
+        <source-file src="src/android/DuitKuGoogleAuthPlugin.java"
+                     target-dir="src/id/mukutist/duitku/googleauth" />
+    </platform>
+</plugin>

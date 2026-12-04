@@ -1,0 +1,11 @@
+{
+  "name": "cordova-plugin-duitku-google-auth",
+  "version": "1.0.0",
+  "description": "Native Android Google Account Picker Sign-In for DuitKu",
+  "cordova": {
+    "id": "cordova-plugin-duitku-google-auth",
+    "platforms": [
+      "android"
+    ]
+  }
+}
