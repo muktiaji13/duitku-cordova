@@ -5,22 +5,30 @@
   "description": "DuitKu Personal Finance Tracker - Offline-First Cordova Android App",
   "main": "index.js",
   "scripts": {
-    "build": "npx cordova build android",
-    "build:release": "npx cordova build android --release",
-    "run:android": "npx cordova run android",
+    "prepare:android": "npx cordova platform add android@13.0.0 || true",
+    "build:debug": "npx cordova build android",
+    "build:release": "npx cordova build android --release --buildConfig=build.json",
     "requirements": "npx cordova requirements"
   },
   "devDependencies": {
-    "cordova": "^12.0.0"
+    "cordova": "^12.0.0",
+    "cordova-android": "^13.0.0",
+    "cordova-plugin-device": "^3.0.0",
+    "cordova-plugin-inappbrowser": "^6.0.0",
+    "cordova-plugin-local-notification": "^1.2.3",
+    "cordova-plugin-network-information": "^3.1.0",
+    "cordova-plugin-statusbar": "^4.0.0"
   },
   "cordova": {
     "platforms": [
       "android"
     ],
     "plugins": {
+      "cordova-plugin-device": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-network-information": {},
-      "cordova-plugin-local-notification": {}
+      "cordova-plugin-local-notification": {},
+      "cordova-plugin-inappbrowser": {}
     }
   }
 }

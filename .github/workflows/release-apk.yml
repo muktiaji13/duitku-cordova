@@ -1,0 +1,129 @@
+name: Build & Publish Signed Android APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK 34 & Build-Tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Platform 34 & Build-Tools 34.0.0
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Bundle Offline JS Libraries (Chart.js & Tailwind) into APK
+        run: |
+          mkdir -p www/assets/js
+          curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js -o www/assets/js/chart.umd.min.js
+          curl -fsSL https://cdn.tailwindcss.com -o www/assets/js/tailwindcss.min.js
+          for f in www/*.html; do
+            sed -i 's|https://cdn.jsdelivr.net/npm/chart.js|assets/js/chart.umd.min.js|g' "$f"
+            sed -i 's|https://cdn.tailwindcss.com|assets/js/tailwindcss.min.js|g' "$f"
+          done
+
+      - name: Install Cordova Dependencies & Prepare Android Platform
+        run: |
+          npm install
+          npx cordova platform remove android || true
+          npx cordova platform add android@13.0.0
+
+      - name: Prepare Release Keystore & Signing Config
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p keystore
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
+            STORE_PASS="$KEYSTORE_PASSWORD"
+            ALIAS_NAME="${KEY_ALIAS:-duitku}"
+            KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          else
+            STORE_PASS="DuitKuRelease2026"
+            ALIAS_NAME="duitku"
+            KEY_PASS="DuitKuRelease2026"
+            keytool -genkeypair -v \
+              -keystore keystore/release.jks \
+              -alias "$ALIAS_NAME" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+              -dname "CN=DuitKu, OU=Mukutist, O=Mukutist, L=Jakarta, ST=DKI, C=ID"
+          fi
+          STORE_PASS="$STORE_PASS" ALIAS_NAME="$ALIAS_NAME" KEY_PASS="$KEY_PASS" node -e '
+            const fs = require("fs");
+            const path = require("path");
+            fs.writeFileSync("build.json", JSON.stringify({
+              android: {
+                release: {
+                  keystore: path.resolve("keystore/release.jks"),
+                  storePassword: process.env.STORE_PASS,
+                  alias: process.env.ALIAS_NAME,
+                  password: process.env.KEY_PASS,
+                  packageType: "apk"
+                }
+              }
+            }, null, 2));
+          '
+
+      - name: Build Signed Release APK
+        run: |
+          npx cordova build android --release --buildConfig=build.json
+
+      - name: Verify APK Signature & Prepare Output
+        run: |
+          APK_PATH=$(find platforms/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Found APK: $APK_PATH"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose "$APK_PATH"
+          cp "$APK_PATH" DuitKu-v2.1.0.apk
+
+      - name: Upload Signed APK to GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuitKu-v2.1.0-Android-APK
+          path: DuitKu-v2.1.0.apk
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.1.0' }}
+          name: "DuitKu Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v2.1.0' }})"
+          body: |
+            ## DuitKu — Aplikasi Pencatat Keuangan Pribadi (Android Release)
+
+            Unduh file **`DuitKu-v2.1.0.apk`** di bawah ini langsung dari ponsel Android kamu lalu ketuk untuk memasang:
+            - Mendukung pencatatan **Offline-First** (otomatis sinkron ke cloud saat kembali online).
+            - Login via **Google** maupun **Email OTP**.
+            - Pengingat kas harian otomatis & notifikasi langsung di perangkat.
+            - Minimal Android 7.0+ hingga Android 15.
+          files: DuitKu-v2.1.0.apk
+          draft: false
+          prerelease: false

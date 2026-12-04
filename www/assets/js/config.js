@@ -36,19 +36,15 @@
       return PROD_API_URL;
     }
 
-    if (location.hostname === PROD_WEB_HOST || location.hostname.endsWith(".mukutist.my.id")) {
-      return PROD_API_URL;
+    if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+      if (location.port && location.port !== "3000") {
+        return "http://localhost:3000";
+      }
+      return "";
     }
 
-    if (
-      (location.hostname === "localhost" || location.hostname === "127.0.0.1") &&
-      location.port &&
-      location.port !== "3000"
-    ) {
-      return "http://localhost:3000";
-    }
-
-    return "";
+    // Any production / cloud frontend host (duitku.mukutist.my.id or *.vercel.app) talks to PROD_API_URL
+    return PROD_API_URL;
   }
 
   global.DuitKuConfig = {
