@@ -78,7 +78,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p keystore
-          if [ -n "$KEYSTORE_PASSWORD" ] && [ -f "keystore-enc/release.jks.enc" ]; then
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "❌ ERROR: GitHub Secret KEYSTORE_PASSWORD belum ditambahkan!"
+            echo "Tanpa KEYSTORE_PASSWORD yang tetap, Android akan menolak update (Package Conflicts) karena tanda tangan berubah setiap build."
+            echo "Tambahkan secret KEYSTORE_PASSWORD di GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          if [ -f "keystore-enc/release.jks.enc" ]; then
             echo "✅ Mendekripsi keystore permanen dari keystore-enc/release.jks.enc..."
             KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" node -e '
               const fs = require("fs");
@@ -93,23 +99,15 @@ jobs:
             STORE_PASS="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
             ALIAS_NAME="${KEY_ALIAS:-duitku}"
             KEY_PASS="${KEY_PASSWORD:-$STORE_PASS}"
-          elif [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+          elif [ -n "$KEYSTORE_BASE64" ]; then
             echo "✅ Menggunakan KEYSTORE_BASE64 dari GitHub Secrets..."
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > keystore/release.jks
             STORE_PASS="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
             ALIAS_NAME="${KEY_ALIAS:-duitku}"
             KEY_PASS="${KEY_PASSWORD:-$STORE_PASS}"
           else
-            echo "⚠️ PERINGATAN: Secret KEYSTORE_PASSWORD belum diset di GitHub Secrets! Membuat keystore sementara..."
-            STORE_PASS="DuitKuRelease2026"
-            ALIAS_NAME="duitku"
-            KEY_PASS="DuitKuRelease2026"
-            keytool -genkeypair -v \
-              -keystore keystore/release.jks \
-              -alias "$ALIAS_NAME" \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
-              -dname "CN=DuitKu, OU=Mukutist, O=Mukutist, L=Jakarta, ST=DKI, C=ID"
+            echo "❌ ERROR: File keystore-enc/release.jks.enc tidak ditemukan!"
+            exit 1
           fi
           STORE_PASS="$STORE_PASS" ALIAS_NAME="$ALIAS_NAME" KEY_PASS="$KEY_PASS" node -e '
             const fs = require("fs");
