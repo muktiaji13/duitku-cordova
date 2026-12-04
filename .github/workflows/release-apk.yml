@@ -51,20 +51,7 @@ jobs:
           CLEAN_VER="${RAW_TAG#v}"
           echo "RELEASE_TAG=v$CLEAN_VER" >> "$GITHUB_ENV"
           echo "APK_FILENAME=DuitKu-v${CLEAN_VER}.apk" >> "$GITHUB_ENV"
-          CLEAN_VER="$CLEAN_VER" node -e '
-            const fs = require("fs");
-            const v = process.env.CLEAN_VER;
-            const parts = v.split(".").map(n => parseInt(n, 10) || 0);
-            const vCode = (parts[0] || 2) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
-            let xml = fs.readFileSync("config.xml", "utf8");
-            xml = xml.replace(/version="[^"]+"/, "version="" + v + """).replace(/android-versionCode="[^"]+"/, "android-versionCode="" + vCode + """);
-            fs.writeFileSync("config.xml", xml, "utf8");
-            if (fs.existsSync("www/assets/js/config.js")) {
-              let cfg = fs.readFileSync("www/assets/js/config.js", "utf8");
-              cfg = cfg.replace(/const APP_VERSION = global\.DUITKU_APP_VERSION \|\| "[^"]+";/, "const APP_VERSION = global.DUITKU_APP_VERSION || "" + v + "";");
-              fs.writeFileSync("www/assets/js/config.js", cfg, "utf8");
-            }
-          '
+          node scripts/stamp-version.js "$CLEAN_VER"
 
       - name: Bundle Offline JS Libraries (Chart.js & Tailwind) into APK
         run: |
