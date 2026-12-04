@@ -45,6 +45,27 @@ jobs:
           yes | "$CMDLINE_BIN/sdkmanager" --licenses > /dev/null || true
           "$CMDLINE_BIN/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
+      - name: Sync Tag Version into config.xml & App Config
+        run: |
+          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.2.0' }}"
+          CLEAN_VER="${RAW_TAG#v}"
+          echo "RELEASE_TAG=v$CLEAN_VER" >> "$GITHUB_ENV"
+          echo "APK_FILENAME=DuitKu-v${CLEAN_VER}.apk" >> "$GITHUB_ENV"
+          CLEAN_VER="$CLEAN_VER" node -e '
+            const fs = require("fs");
+            const v = process.env.CLEAN_VER;
+            const parts = v.split(".").map(n => parseInt(n, 10) || 0);
+            const vCode = (parts[0] || 2) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
+            let xml = fs.readFileSync("config.xml", "utf8");
+            xml = xml.replace(/version="[^"]+"/, "version="" + v + """).replace(/android-versionCode="[^"]+"/, "android-versionCode="" + vCode + """);
+            fs.writeFileSync("config.xml", xml, "utf8");
+            if (fs.existsSync("www/assets/js/config.js")) {
+              let cfg = fs.readFileSync("www/assets/js/config.js", "utf8");
+              cfg = cfg.replace(/const APP_VERSION = global\.DUITKU_APP_VERSION \|\| "[^"]+";/, "const APP_VERSION = global.DUITKU_APP_VERSION || "" + v + "";");
+              fs.writeFileSync("www/assets/js/config.js", cfg, "utf8");
+            }
+          '
+
       - name: Bundle Offline JS Libraries (Chart.js & Tailwind) into APK
         run: |
           mkdir -p www/assets/js
@@ -131,27 +152,27 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK_PATH"
           echo "=== APK SIGNING CERTIFICATE FINGERPRINTS ==="
           keytool -printcert -jarfile "$APK_PATH" | grep -E "SHA1:|SHA256:" || true
-          cp "$APK_PATH" DuitKu-v2.1.0.apk
+          cp "$APK_PATH" "$APK_FILENAME"
 
       - name: Upload Signed APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: DuitKu-v2.1.0-Android-APK
-          path: DuitKu-v2.1.0.apk
+          name: DuitKu-${{ env.RELEASE_TAG }}-Android-APK
+          path: ${{ env.APK_FILENAME }}
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.1.0' }}
-          name: "DuitKu Android App (${{ github.ref_type == 'tag' && github.ref_name || 'v2.1.0' }})"
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "DuitKu Android App (${{ env.RELEASE_TAG }})"
           body: |
-            ## DuitKu — Aplikasi Pencatat Keuangan Pribadi (Android Release)
+            ## DuitKu — Aplikasi Pencatat Keuangan Pribadi (${{ env.RELEASE_TAG }})
 
-            Unduh file **`DuitKu-v2.1.0.apk`** di bawah ini langsung dari ponsel Android kamu lalu ketuk untuk memasang:
+            Unduh file **`${{ env.APK_FILENAME }}`** di bawah ini langsung dari ponsel Android kamu lalu ketuk untuk memasang:
             - Mendukung pencatatan **Offline-First** (otomatis sinkron ke cloud saat kembali online).
-            - Login via **Google** maupun **Email OTP**.
-            - Pengingat kas harian otomatis & notifikasi langsung di perangkat.
+            - Login via **Google** maupun **Email OTP** serta fitur **Ubah Foto Profil**.
+            - Notifikasi update aplikasi otomatis & pengingat kas harian.
             - Minimal Android 7.0+ hingga Android 15.
-          files: DuitKu-v2.1.0.apk
+          files: ${{ env.APK_FILENAME }}
           draft: false
           prerelease: false
