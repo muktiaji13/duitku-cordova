@@ -9,7 +9,7 @@ Setiap *push* ke branch `main` atau pembuatan tag versi (misal `v2.1.0`) akan ot
 2. Mengompilasi & menandatangani (**V1/V2/V3 Signed Release**) file **`DuitKu-v2.1.0.apk`**.
 3. Mempublikasikan file APK langsung ke halaman **GitHub Releases** agar siap diunduh pengguna ponsel Android.
 
-## Build Lokal di Arch Linux (Opsional)
+## Build Lokal (Opsional)
 
 Jika ingin mengompilasi sendiri di komputer lokal:
 ```bash
