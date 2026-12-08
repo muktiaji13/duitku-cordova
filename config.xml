@@ -8,6 +8,7 @@
     <icon src="res/icon.png" />
 
     <access origin="https://api-duitku.mukutist.my.id" />
+    <access origin="https://*.supabase.co" />
     <access origin="https://fonts.googleapis.com" />
     <access origin="https://fonts.gstatic.com" />
     <access origin="https://cdn.tailwindcss.com" />

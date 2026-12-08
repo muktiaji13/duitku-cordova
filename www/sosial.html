@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://localhost data: gap: https://ssl.gstatic.com https://api-duitku.mukutist.my.id http://localhost:3000; script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://localhost https://api-duitku.mukutist.my.id http://localhost:3000 http://10.0.2.2:3000;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://localhost data: gap: https://ssl.gstatic.com https://api-duitku.mukutist.my.id https://*.supabase.co wss://*.supabase.co http://localhost:3000; script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://localhost https://api-duitku.mukutist.my.id https://*.supabase.co wss://*.supabase.co http://localhost:3000 http://10.0.2.2:3000;" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>DuitKu — Sosial &amp; Teman</title>
@@ -35,6 +35,19 @@
           <a href="pengaturan.html" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm text-label-sm font-bold shadow-sm transition-colors">
             <span class="material-symbols-outlined text-[16px]">photo_camera</span>
             <span>Ubah Foto Profil</span>
+          </a>
+        </div>
+
+        <!-- Social <-> Private E2EE Chat Mode Switcher -->
+        <div class="grid grid-cols-2 p-1 bg-surface-container-high rounded-xl shadow-sm gap-1">
+          <a href="sosial.html" aria-current="page" class="py-2.5 px-3 rounded-lg bg-primary-container text-on-primary font-label-sm sm:font-label-md text-label-sm sm:text-label-md font-bold inline-flex items-center justify-center gap-1.5 shadow-sm">
+            <span class="material-symbols-outlined text-[17px]">group</span>
+            <span>Koneksi &amp; Profil</span>
+          </a>
+          <a href="chat.html" id="link-goto-chat-e2ee" class="py-2.5 px-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-lowest/60 font-label-sm sm:font-label-md text-label-sm sm:text-label-md font-bold inline-flex items-center justify-center gap-1.5 transition-all relative">
+            <span class="material-symbols-outlined text-[17px]">lock</span>
+            <span>Chat Privat (E2EE)</span>
+            <span id="social-to-chat-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] font-bold items-center justify-center">0</span>
           </a>
         </div>
 

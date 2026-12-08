@@ -53,14 +53,16 @@ jobs:
           echo "APK_FILENAME=DuitKu-v${CLEAN_VER}.apk" >> "$GITHUB_ENV"
           node scripts/stamp-version.js "$CLEAN_VER"
 
-      - name: Bundle Offline JS Libraries (Chart.js & Tailwind) into APK
+      - name: Bundle Offline JS Libraries (Chart.js, Tailwind, & Supabase) into APK
         run: |
           mkdir -p www/assets/js
           curl -fsSL https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js -o www/assets/js/chart.umd.min.js
           curl -fsSL https://cdn.tailwindcss.com -o www/assets/js/tailwindcss.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js -o www/assets/js/supabase.min.js
           for f in www/*.html; do
             sed -i 's|https://cdn.jsdelivr.net/npm/chart.js|assets/js/chart.umd.min.js|g' "$f"
             sed -i 's|https://cdn.tailwindcss.com|assets/js/tailwindcss.min.js|g' "$f"
+            sed -i 's|https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js|assets/js/supabase.min.js|g' "$f"
           done
 
       - name: Install Cordova Dependencies & Prepare Android Platform
