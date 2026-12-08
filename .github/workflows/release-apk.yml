@@ -47,7 +47,7 @@ jobs:
 
       - name: Sync Tag Version into config.xml & App Config
         run: |
-          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.2.0' }}"
+          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.3.0' }}"
           CLEAN_VER="${RAW_TAG#v}"
           echo "RELEASE_TAG=v$CLEAN_VER" >> "$GITHUB_ENV"
           echo "APK_FILENAME=DuitKu-v${CLEAN_VER}.apk" >> "$GITHUB_ENV"
@@ -158,10 +158,9 @@ jobs:
             ## DuitKu — Aplikasi Pencatat Keuangan Pribadi (${{ env.RELEASE_TAG }})
 
             Unduh file **`${{ env.APK_FILENAME }}`** di bawah ini langsung dari ponsel Android kamu lalu ketuk untuk memasang:
-            - Mendukung pencatatan **Offline-First** (otomatis sinkron ke cloud saat kembali online).
-            - Login via **Google** maupun **Email OTP** serta fitur **Ubah Foto Profil**.
-            - Notifikasi update aplikasi otomatis & pengingat kas harian.
-            - Minimal Android 7.0+ hingga Android 15.
+            - **Jejaring Sosial Privat & Chat E2EE**: Cari teman lewat `@username`, Chat Privat Terenkripsi End-to-End (X3DH + AES-256-GCM), Kode Keamanan 60 Digit, dan Cadangan Kunci PIN.
+            - **Media Chat Terenkripsi & Story 24 Jam**: Kirim foto/video terenkripsi E2EE serta buat **Kartu Rekap Pengeluaran HD** (*Hari Ini, Kemarin, Minggu Kemarin, Bulan Kemarin*) & bagikan langsung ke **WhatsApp**.
+            - Pencatatan keuangan **Offline-First**, login **Google** & **Email OTP**, serta minimal Android 7.0+ hingga Android 15.
           files: ${{ env.APK_FILENAME }}
           draft: false
           prerelease: false
