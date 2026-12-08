@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="cordova-plugin-duitku-share"
+        version="1.0.0">
+    <name>DuitKuShare</name>
+    <description>Native Android WhatsApp &amp; System Image Card Share</description>
+
+    <js-module src="www/duitku-share.js" name="DuitKuNativeShare">
+        <clobbers target="window.DuitKuNativeShare" />
+    </js-module>
+
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="DuitKuShare">
+                <param name="android-package" value="id.mukutist.duitku.share.DuitKuSharePlugin" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <queries>
+                <package android:name="com.whatsapp" />
+                <package android:name="com.whatsapp.w4b" />
+            </queries>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <provider
+                android:name="id.mukutist.duitku.share.DuitKuShareFileProvider"
+                android:authorities="${applicationId}.duitku.share.fileprovider"
+                android:exported="false"
+                android:grantUriPermissions="true">
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/duitku_share_file_paths" />
+            </provider>
+        </config-file>
+
+        <resource-file src="src/android/res/xml/duitku_share_file_paths.xml" target="res/xml/duitku_share_file_paths.xml" />
+
+        <source-file src="src/android/DuitKuShareFileProvider.java" target-dir="src/id/mukutist/duitku/share" />
+        <source-file src="src/android/DuitKuSharePlugin.java" target-dir="src/id/mukutist/duitku/share" />
+    </platform>
+</plugin>

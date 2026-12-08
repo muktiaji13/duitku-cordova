@@ -1,0 +1,11 @@
+{
+  "name": "cordova-plugin-duitku-share",
+  "version": "1.0.0",
+  "description": "Native Android HD Card & WhatsApp Image Share for DuitKu",
+  "cordova": {
+    "id": "cordova-plugin-duitku-share",
+    "platforms": [
+      "android"
+    ]
+  }
+}
