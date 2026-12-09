@@ -1,7 +1,7 @@
 {
   "name": "duitku-cordova",
   "displayName": "DuitKu",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "DuitKu Personal Finance Tracker - Offline-First Cordova Android App",
   "main": "index.js",
   "scripts": {

@@ -2,8 +2,6 @@ name: Build & Publish Signed Android APK
 
 on:
   push:
-    branches:
-      - main
     tags:
       - "v*"
   workflow_dispatch:
@@ -47,7 +45,7 @@ jobs:
 
       - name: Sync Tag Version into config.xml & App Config
         run: |
-          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.3.0' }}"
+          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.3.1' }}"
           CLEAN_VER="${RAW_TAG#v}"
           echo "RELEASE_TAG=v$CLEAN_VER" >> "$GITHUB_ENV"
           echo "APK_FILENAME=DuitKu-v${CLEAN_VER}.apk" >> "$GITHUB_ENV"
