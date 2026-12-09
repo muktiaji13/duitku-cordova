@@ -16,5 +16,21 @@ module.exports = {
         ]
       );
     });
+  },
+  saveFile: function (options) {
+    var opts = options || {};
+    return new Promise(function (resolve, reject) {
+      exec(
+        resolve,
+        reject,
+        "DuitKuShare",
+        "saveFile",
+        [
+          opts.base64Data || "",
+          opts.fileName || ("DuitKu_" + Date.now() + ".dat"),
+          opts.mimeType || "application/octet-stream"
+        ]
+      );
+    });
   }
 };
