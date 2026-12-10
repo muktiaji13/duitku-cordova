@@ -1,6 +1,6 @@
 const fs = require("fs");
 
-const rawTag = String(process.argv[2] || process.env.CLEAN_VER || "2.3.3").trim().replace(/^v/i, "");
+const rawTag = String(process.argv[2] || process.env.CLEAN_VER || "2.3.4").trim().replace(/^v/i, "");
 const parts = rawTag.split(".").map((n) => parseInt(n, 10) || 0);
 const versionCode = (parts[0] || 2) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 
