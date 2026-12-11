@@ -45,7 +45,7 @@ jobs:
 
       - name: Sync Tag Version into config.xml & App Config
         run: |
-          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.3.4' }}"
+          RAW_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v2.3.5' }}"
           CLEAN_VER="${RAW_TAG#v}"
           echo "RELEASE_TAG=v$CLEAN_VER" >> "$GITHUB_ENV"
           echo "APK_FILENAME=DuitKu-v${CLEAN_VER}.apk" >> "$GITHUB_ENV"
